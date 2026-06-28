@@ -1,26 +1,206 @@
 @import "tailwindcss";
 
+/* Class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Design tokens — soft luxury palette
+   Light = ivory / sand / walnut. Dark = charcoal / warm gold.
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 43 38% 97%;        /* ivory */
+  --surface: 0 0% 100%;            /* white card */
+  --surface-muted: 40 33% 93%;     /* warm beige */
+  --foreground: 30 8% 14%;         /* near-charcoal ink */
+  --muted: 32 10% 42%;             /* muted walnut text */
+  --border: 38 22% 86%;            /* sand hairline */
+  --sand: 38 32% 76%;
+  --walnut: 26 28% 28%;
+  --forest: 150 18% 24%;
+  --gold: 36 42% 52%;              /* subtle gold accent */
+  --gold-soft: 36 44% 64%;
+  --ring: 36 42% 52%;
 }
 
+.dark {
+  --background: 30 7% 9%;          /* charcoal */
+  --surface: 30 7% 12%;
+  --surface-muted: 30 6% 15%;
+  --foreground: 40 30% 92%;        /* ivory ink */
+  --muted: 38 12% 64%;
+  --border: 32 8% 22%;
+  --sand: 36 18% 40%;
+  --walnut: 28 24% 60%;
+  --forest: 150 16% 56%;
+  --gold: 36 46% 60%;
+  --gold-soft: 36 44% 70%;
+  --ring: 36 46% 60%;
+}
+
+/* ---------------------------------------------------------------------------
+   Tailwind theme mapping
+--------------------------------------------------------------------------- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: hsl(var(--background));
+  --color-surface: hsl(var(--surface));
+  --color-surface-muted: hsl(var(--surface-muted));
+  --color-foreground: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted));
+  --color-border: hsl(var(--border));
+  --color-sand: hsl(var(--sand));
+  --color-walnut: hsl(var(--walnut));
+  --color-forest: hsl(var(--forest));
+  --color-gold: hsl(var(--gold));
+  --color-gold-soft: hsl(var(--gold-soft));
+  --color-ring: hsl(var(--ring));
+
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-dm-sans), system-ui, sans-serif;
+
+  --tracking-luxe: 0.18em;
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------------------------------------------------------------------------
+   Base layer
+--------------------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv01";
+  }
+
+  ::selection {
+    background-color: hsl(var(--gold) / 0.22);
+    color: hsl(var(--foreground));
+  }
+
+  /* Honour reduced-motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Slim luxury scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--sand));
+    border-radius: 9999px;
+    border: 3px solid hsl(var(--background));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------------------
+   Utilities
+--------------------------------------------------------------------------- */
+@layer utilities {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-luxe);
+    text-transform: uppercase;
+    color: hsl(var(--gold));
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: right;
+    background-color: currentColor;
+    transition: transform 0.5s var(--ease-luxe);
+  }
+  .link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .container-luxe {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 90rem;
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .container-luxe {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .container-luxe {
+      padding-inline: 4rem;
+    }
+  }
+}
+
+/* Marquee for the announcement bar */
+@keyframes luxe-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: luxe-marquee 32s linear infinite;
+}
+
+/* Subtle shimmer for skeleton loaders */
+@keyframes luxe-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--surface-muted));
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--background) / 0.6),
+    transparent
+  );
+  animation: luxe-shimmer 1.6s infinite;
 }

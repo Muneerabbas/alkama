@@ -134,11 +134,30 @@ Set `CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET` in `.env.local` to enable upl
 (only secure URLs are stored in MongoDB, with `quality:auto`/`format:auto`). Without
 credentials the uploader still works via its **paste-URL** fallback.
 
-### Scheduled for the next increment
+### Admin sections (all live)
 
-Models + APIs exist; full admin UI pending for: **Orders**, **Customers**, **Reviews**
-moderation, **Coupons** CRUD, **Homepage CMS** editor, **Settings**. These pages render
-informative placeholders (with live DB counts) today rather than fake UI.
+- **Dashboard** — live stats (revenue, orders, products, customers, reviews, low-stock).
+- **Products** / **Categories** — full CRUD.
+- **Homepage CMS** — edit the hero (text, CTAs, image) and the announcement bar; changes
+  appear on the storefront immediately (`revalidatePath`).
+- **Reviews** — moderation queue: approve / unpublish / delete; approving recomputes the
+  product's rating and shows it on the storefront.
+- **Coupons** — CRUD (percentage / fixed, min spend, usage limit, expiry). The cart and
+  checkout validate codes against the database via a server action, and `usedCount`
+  increments on each order.
+- **Orders** — orders are created at checkout; list with status filter + pagination,
+  detail view, and inline fulfilment / payment status updates.
+- **Customers** — auto-created/updated at checkout with lifetime order count and spend.
+- **Settings** — placeholder (store profile / shipping / tax) for a later pass.
 
-- Payment in checkout is still a stub; integrate Stripe/Razorpay in `actions/checkout.ts`.
+### Storefront content controlled by admin
+
+- **Hero + announcement bar** → Homepage CMS.
+- **Best sellers / new arrivals / featured** → the Featured / Best Seller / New Arrival
+  toggles on each product.
+- **Products, categories, prices, stock, reviews** → their respective admin sections.
+
+> Payment in checkout is intentionally a stub (no real charge) — integrate Stripe/Razorpay
+> in `actions/checkout.ts`. Editorial collections, blog articles and artisans remain static
+> content in `src/lib/data` (no model yet).
 # alkama
